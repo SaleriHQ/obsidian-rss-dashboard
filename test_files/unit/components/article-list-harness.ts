@@ -3,6 +3,7 @@ import { App } from "obsidian";
 import { ArticleList } from "../../../src/components/article-list";
 import {
   DEFAULT_SETTINGS,
+  type DashboardViewStyle,
   type FeedItem,
   type RssDashboardSettings,
 } from "../../../src/types/types";
@@ -28,6 +29,7 @@ export interface ArticleListHarnessOverrides {
   filterLogic?: "AND" | "OR";
   currentFeedUrl?: string | null;
   showFeedSource?: boolean;
+  viewStyle?: DashboardViewStyle;
   app?: App;
 }
 
@@ -165,6 +167,7 @@ export function createArticleListHarness(
   const filterLogic = overrides.filterLogic ?? "OR";
   const currentFeedUrl = overrides.currentFeedUrl ?? null;
   const showFeedSource = overrides.showFeedSource ?? true;
+  const viewStyle = overrides.viewStyle ?? settings.viewStyle;
   const app = overrides.app ?? new App();
 
   const list = new ArticleList(
@@ -185,6 +188,7 @@ export function createArticleListHarness(
     currentFeedUrl,
     showFeedSource,
     app,
+    viewStyle,
   );
 
   const getHeaderEl = () =>

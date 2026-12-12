@@ -46,6 +46,7 @@ const EXPECTED_DASHBOARD_IDS = [
   "dashboard-view-list",
   "dashboard-view-card",
   "dashboard-view-feed",
+  "dashboard-view-compact",
   "dashboard-collapse-all-folders",
   "dashboard-expand-all-folders",
   "dashboard-mark-all-read",
@@ -218,10 +219,12 @@ describe("dashboard commands", () => {
     await run("dashboard-view-list");
     await run("dashboard-view-card");
     await run("dashboard-view-feed");
+    await run("dashboard-view-compact");
     expect(dashboard.actionSetViewStyle.mock.calls).toEqual([
       ["list"],
       ["card"],
       ["feed"],
+      ["compact"],
     ]);
 
     await run("dashboard-collapse-all-folders");

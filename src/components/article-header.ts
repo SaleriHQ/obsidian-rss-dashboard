@@ -1,5 +1,9 @@
 import { setIcon, setTooltip } from "obsidian";
-import { ArticleGroupByOption, RssDashboardSettings } from "../types/types";
+import {
+  ArticleGroupByOption,
+  DashboardViewStyle,
+  RssDashboardSettings,
+} from "../types/types";
 import { TABLET_LAYOUT_MAX_WIDTH } from "../utils/platform-utils";
 import {
   ArticleFilterMenu,
@@ -46,7 +50,7 @@ export interface ArticleHeaderCallbacks {
   onSortChange: (value: "newest" | "oldest") => void;
   onGroupChange: (value: ArticleGroupByOption) => void;
   onFilterChange: (event: FilterChangeEvent) => void;
-  onToggleViewStyle: (style: "list" | "card" | "feed") => void;
+  onToggleViewStyle: (style: DashboardViewStyle) => void;
   onPersistSettings: () => Promise<void> | void;
   onRefreshFeeds: () => Promise<void>;
   onMarkAllAsRead: () => void;
@@ -78,6 +82,7 @@ export class ArticleHeader {
   private title: string;
   private titleTooltip: string | null;
   private currentFeedUrl: string | null;
+  private viewStyle: DashboardViewStyle;
   private callbacks: ArticleHeaderCallbacks;
 
   private headerTitleEl: HTMLElement | null = null;
@@ -104,6 +109,7 @@ export class ArticleHeader {
     tagFilters: Set<string>,
     filterLogic: "AND" | "OR",
     callbacks: ArticleHeaderCallbacks,
+    viewStyle: DashboardViewStyle = settings.viewStyle,
   ) {
     this.container = container;
     this.settings = settings;
@@ -114,6 +120,7 @@ export class ArticleHeader {
     this.tagFilters = tagFilters;
     this.filterLogic = filterLogic;
     this.callbacks = callbacks;
+    this.viewStyle = viewStyle;
   }
 
   public updateFilters(
@@ -272,6 +279,7 @@ export class ArticleHeader {
       },
       this.articleSearchScope,
       this.articleSearchFeedback,
+      this.viewStyle,
     );
     this.headerMenu.render(rightSection);
   }
@@ -283,13 +291,14 @@ export class ArticleHeader {
    * nowhere to appear.
    */
   private offersFetchAllCovers(): boolean {
-    const { display, viewStyle } = this.settings;
+    const { display } = this.settings;
     return (
       !!this.callbacks.onFetchAllCovers &&
       !!this.callbacks.getFetchAllCoversState &&
       !!display.showCoverImage &&
       !!display.showFetchAllCoversButton &&
-      viewStyle !== "list"
+      this.viewStyle !== "list" &&
+      this.viewStyle !== "compact"
     );
   }
 

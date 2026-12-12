@@ -223,7 +223,7 @@ describe("renderGeneralSettingsTab() characterization: view settings", () => {
     const { containerEl, settings, calls, dashboard, revealLeaf } =
       createFixture();
     const select = selectOf(containerEl, "View style");
-    expect(optionValues(select)).toEqual(["list", "card", "feed"]);
+    expect(optionValues(select)).toEqual(["list", "card", "feed", "compact"]);
     expect(select.value).toBe(settings.viewStyle);
 
     chooseOption(select, "card");

@@ -1,5 +1,9 @@
 import { setIcon } from "obsidian";
-import { ArticleGroupByOption, RssDashboardSettings } from "../types/types";
+import {
+  ArticleGroupByOption,
+  DashboardViewStyle,
+  RssDashboardSettings,
+} from "../types/types";
 import { FilterChangeEvent } from "./article-filter-menu";
 import { SelectOptionEntries, ThemedSelectPopup } from "./themed-select-popup";
 import { addInputClearButton } from "../utils/input-clear-button";
@@ -29,7 +33,7 @@ export interface ArticleHeaderMenuCallbacks {
   onSortChange: (value: "newest" | "oldest") => void;
   onGroupChange: (value: ArticleGroupByOption) => void;
   onFilterChange: (event: FilterChangeEvent) => void;
-  onToggleViewStyle: (style: "list" | "card" | "feed") => void;
+  onToggleViewStyle: (style: DashboardViewStyle) => void;
   onPersistSettings: () => Promise<void> | void;
   onRefreshFeeds: () => Promise<void>;
   onMarkAllAsRead: () => void;
@@ -41,6 +45,7 @@ export interface ArticleHeaderMenuCallbacks {
 
 export class ArticleHeaderMenu {
   private settings: RssDashboardSettings;
+  private viewStyle: DashboardViewStyle;
   private searchQuery: string;
   private searchScope: ArticleSearchScope;
   private callbacks: ArticleHeaderMenuCallbacks;
@@ -66,12 +71,14 @@ export class ArticleHeaderMenu {
     callbacks: ArticleHeaderMenuCallbacks,
     searchScope: ArticleSearchScope = "page",
     searchFeedback: string | null = null,
+    viewStyle: DashboardViewStyle = settings.viewStyle,
   ) {
     this.settings = settings;
     this.searchQuery = searchQuery;
     this.searchScope = searchScope;
     this.searchFeedback = searchFeedback;
     this.callbacks = callbacks;
+    this.viewStyle = viewStyle;
   }
 
   public render(parent: HTMLElement): void {
@@ -339,12 +346,12 @@ export class ArticleHeaderMenu {
     });
     this.popup.createViewStyleSelector(
       viewStyleRow,
-      () => this.settings.viewStyle,
+      () => this.viewStyle,
       (style) => this.callbacks.onToggleViewStyle(style),
     );
     this.createRefreshButton(viewStyleRow, "rss-dashboard-view-refresh-button");
 
-    if (this.settings.viewStyle === "card") {
+    if (this.viewStyle === "card") {
       this.createDropdownCardLayoutControls(controls);
     }
 

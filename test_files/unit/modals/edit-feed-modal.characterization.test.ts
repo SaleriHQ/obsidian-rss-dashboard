@@ -609,6 +609,7 @@ describe("EditFeedModal Feed options (characterization)", () => {
       "Feed refresh timeout",
       "Exclude from refresh",
       "Article content shown first",
+      "View style",
       "Article template",
       "Custom auto-tags",
     ]);

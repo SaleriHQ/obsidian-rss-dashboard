@@ -133,6 +133,13 @@
     transition-delay: 0s;
   }
 
+  /* compact-view.css */
+  .rss-dashboard-articles-list.rss-dashboard-compact-view
+    .rss-dashboard-article-item.rss-dashboard-compact-article {
+    transition-duration: 0.01ms;
+    transition-delay: 0s;
+  }
+
   /* reader.css */
   .rss-reader-lazy-img.is-revealed {
     animation-duration: 0.01ms;

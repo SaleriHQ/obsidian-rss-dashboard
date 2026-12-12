@@ -1,0 +1,90 @@
+/* Dense single-line article list (Compact view): one row per article with
+ * source name, title, and relative date, no cards, dividers or thumbnails. */
+
+.rss-dashboard-articles-list.rss-dashboard-compact-view {
+  padding: 0;
+}
+
+.rss-dashboard-articles-list.rss-dashboard-compact-view
+  .rss-dashboard-article-item.rss-dashboard-compact-article {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 5px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  transition:
+    background 0.12s ease-out,
+    opacity 0.2s ease-out;
+}
+
+.rss-dashboard-articles-list.rss-dashboard-compact-view
+  .rss-dashboard-article-item.rss-dashboard-compact-article:hover,
+.rss-dashboard-articles-list.rss-dashboard-compact-view
+  .rss-dashboard-article-item.rss-dashboard-compact-article.active {
+  background: var(--background-modifier-hover);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.rss-dashboard-articles-list.rss-dashboard-compact-view
+  .rss-dashboard-compact-source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-width: 120px;
+  max-width: 240px;
+  color: var(--text-muted);
+  font-size: 0.88em;
+}
+
+.rss-dashboard-articles-list.rss-dashboard-compact-view
+  .rss-dashboard-compact-source-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rss-dashboard-articles-list.rss-dashboard-compact-view
+  .rss-dashboard-compact-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  display: block;
+  font-size: calc(1em * var(--rss-dashboard-article-title-scale, 1));
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  -webkit-box-orient: unset;
+}
+
+.rss-dashboard-articles-list.rss-dashboard-compact-view
+  .rss-dashboard-compact-date {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+/* Narrow viewports drop the source name so the title keeps room. */
+@media (max-width: 600px) {
+  .rss-dashboard-articles-list.rss-dashboard-compact-view
+    .rss-dashboard-compact-source {
+    min-width: 0;
+  }
+
+  .rss-dashboard-articles-list.rss-dashboard-compact-view
+    .rss-dashboard-compact-source-name {
+    display: none;
+  }
+}

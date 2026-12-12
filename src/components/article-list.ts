@@ -4,6 +4,7 @@ import {
   ARTICLE_TITLE_SCALE_MAX,
   ARTICLE_TITLE_SCALE_MIN,
   ArticleGroupByOption,
+  DashboardViewStyle,
   FeedItem,
   RssDashboardSettings,
   SavedTemplate,
@@ -79,6 +80,7 @@ import {
 import { renderFeedView as renderFeedViewUtil } from "./article-list/views/feed-view";
 import { renderListView as renderListViewUtil } from "./article-list/views/list-view";
 import { renderCardView as renderCardViewUtil } from "./article-list/views/card-view";
+import { renderCompactView as renderCompactViewUtil } from "./article-list/views/compact-view";
 import type {
   BaseViewContext,
   ViewDeps,
@@ -106,7 +108,7 @@ interface ArticleListCallbacks {
    * function that puts focus back once the row is gone (#1468).
    */
   onFocusedRowRemoval?: () => () => void;
-  onToggleViewStyle: (style: "list" | "card" | "feed") => void;
+  onToggleViewStyle: (style: DashboardViewStyle) => void;
   onRefreshFeeds: () => Promise<void>;
   onSearch: (query: string) => void;
   onSearchSubmit?: () => void;
@@ -266,6 +268,7 @@ export class ArticleList {
     currentFeedUrl: string | null | undefined,
     showFeedSource: boolean,
     private readonly app: App,
+    private readonly viewStyle: DashboardViewStyle = settings.viewStyle,
   ) {
     this.container = container;
     this.settings = settings;
@@ -351,6 +354,7 @@ export class ArticleList {
         onSelectArticles: () => this.callbacks.onSelectArticles?.(),
         showSelectArticles: this.callbacks.showSelectArticles,
       },
+      this.viewStyle,
     );
   }
 
@@ -429,9 +433,13 @@ export class ArticleList {
     return isNarrowViewport(activeWindow);
   }
 
-  private shouldShowToolbarForView(view: "list" | "card" | "feed"): boolean {
+  private shouldShowToolbarForView(view: DashboardViewStyle): boolean {
     if (view === "list") {
       return this.settings.display.mobileShowListToolbar;
+    }
+
+    if (view === "compact") {
+      return false; // Compact is a dense text-only list with no per-article toolbar
     }
 
     if (view === "feed") {
@@ -553,7 +561,7 @@ export class ArticleList {
   }
 
   private scheduleCardTagLayout(root: ParentNode = this.container): void {
-    if (this.settings.viewStyle !== "card") {
+    if (this.viewStyle !== "card") {
       return;
     }
 
@@ -695,7 +703,7 @@ export class ArticleList {
 
     window.requestAnimationFrame(() => {
       const shouldForceCardTopAnchor =
-        this.pendingCardTopAnchor && this.settings.viewStyle === "card";
+        this.pendingCardTopAnchor && this.viewStyle === "card";
 
       if (!shouldForceCardTopAnchor) {
         this.container.scrollTop = scrollPosition;
@@ -1207,8 +1215,7 @@ export class ArticleList {
       targetEl.classList.add("active");
       this.scrollSelectedArticleIntoViewIfNeeded(article, {
         forceCardTopAnchor:
-          options?.forceCardTopAnchor === true &&
-          this.settings.viewStyle === "card",
+          options?.forceCardTopAnchor === true && this.viewStyle === "card",
       });
     }
   }
@@ -1265,7 +1272,7 @@ export class ArticleList {
       if (
         this.pendingCardTopAnchor &&
         this.selectedArticle &&
-        this.settings.viewStyle === "card"
+        this.viewStyle === "card"
       ) {
         this.scrollSelectedArticleIntoViewIfNeeded(this.selectedArticle, {
           forceCardTopAnchor: true,
@@ -1299,7 +1306,7 @@ export class ArticleList {
    * after Obsidian has fully committed its new panel geometry (post-animation).
    */
   public scrollSelectedCardToTop(): void {
-    if (!this.selectedArticle || this.settings.viewStyle !== "card") {
+    if (!this.selectedArticle || this.viewStyle !== "card") {
       return;
     }
     const listEl = this.getArticlesListElement();
@@ -1686,7 +1693,7 @@ export class ArticleList {
 
   private createArticlesListContainer(): HTMLElement {
     const articlesList = this.container.createDiv({
-      cls: `rss-dashboard-articles-list rss-dashboard-${this.settings.viewStyle}-view`,
+      cls: `rss-dashboard-articles-list rss-dashboard-${this.viewStyle}-view`,
     });
     this.applyLeftHandedLayoutClass(articlesList);
     this.applyCardPressAnimationClass(articlesList);
@@ -1695,7 +1702,7 @@ export class ArticleList {
       "--rss-dashboard-article-title-scale",
       String(this.getArticleTitleScale()),
     );
-    if (this.settings.viewStyle === "card") {
+    if (this.viewStyle === "card") {
       // Keep card layout controls in one render-time path so both hamburger
       // controls and formal settings stay in sync with the same persisted fields.
       const cardSpacing = this.getCardSpacing();
@@ -1707,13 +1714,13 @@ export class ArticleList {
         `${cardSpacing}px`,
       );
     }
-    const showToolbar = this.shouldShowToolbarForView(this.settings.viewStyle);
+    const showToolbar = this.shouldShowToolbarForView(this.viewStyle);
     articlesList.toggleClass(
       "rss-dashboard-mobile-toolbar-hidden",
       !showToolbar,
     );
 
-    if (this.settings.viewStyle === "list" && showToolbar) {
+    if (this.viewStyle === "list" && showToolbar) {
       articlesList.addClass(
         `rss-dashboard-mobile-list-style-${this.getMobileListToolbarStyle()}`,
       );
@@ -1725,10 +1732,12 @@ export class ArticleList {
     target: HTMLElement,
     articles: FeedItem[],
   ): void {
-    if (this.settings.viewStyle === "list") {
+    if (this.viewStyle === "list") {
       this.renderListView(target, articles);
-    } else if (this.settings.viewStyle === "feed") {
+    } else if (this.viewStyle === "feed") {
       this.renderFeedView(target, articles);
+    } else if (this.viewStyle === "compact") {
+      this.renderCompactView(target, articles);
     } else {
       this.renderCardView(target, articles);
       this.scheduleCardTagLayout(target);
@@ -1812,8 +1821,7 @@ export class ArticleList {
     }
 
     const feedViewGroupsByFeed =
-      this.settings.viewStyle === "feed" &&
-      this.settings.articleGroupBy === "feed";
+      this.viewStyle === "feed" && this.settings.articleGroupBy === "feed";
     if (this.settings.articleGroupBy === "none" || feedViewGroupsByFeed) {
       this.renderArticlesInView(articlesList, this.articles);
     } else {
@@ -2021,6 +2029,18 @@ export class ArticleList {
     );
   }
 
+  private renderCompactView(
+    container: HTMLElement,
+    articles: FeedItem[],
+  ): void {
+    renderCompactViewUtil(
+      container,
+      articles,
+      this.getBaseViewContext(),
+      this.getViewDeps(),
+    );
+  }
+
   private showArticleContextMenu(event: MouseEvent, article: FeedItem): void {
     const fetchCoverImage = this.callbacks.onFetchCoverImage;
     const coverImageAction = this.resolveOfferedCoverImageAction(article);
@@ -2067,7 +2087,7 @@ export class ArticleList {
    * control offers the fetch, that a search has not hidden.
    */
   private getFetchAllCoversTargets(): FeedItem[] {
-    if (this.settings.viewStyle === "list") return [];
+    if (this.viewStyle === "list" || this.viewStyle === "compact") return [];
     const hidden = new Set(
       Array.from(
         this.container.querySelectorAll<HTMLElement>(`.${SEARCH_HIDDEN_CLASS}`),
@@ -2095,7 +2115,7 @@ export class ArticleList {
   private resolveOfferedCoverImageAction(
     article: FeedItem,
   ): CoverImageAction | null {
-    if (this.settings.viewStyle === "list") return null;
+    if (this.viewStyle === "list" || this.viewStyle === "compact") return null;
     return resolveCoverImageOffer(
       article,
       this.getCoverImageAvailability(!!this.callbacks.onFetchCoverImage),
@@ -2188,10 +2208,12 @@ export class ArticleList {
    * view the list is actually showing.
    */
   private renderArticleInto(container: HTMLElement, article: FeedItem): void {
-    if (this.settings.viewStyle === "list") {
+    if (this.viewStyle === "list") {
       this.renderListView(container, [article]);
-    } else if (this.settings.viewStyle === "feed") {
+    } else if (this.viewStyle === "feed") {
       this.renderFeedView(container, [article]);
+    } else if (this.viewStyle === "compact") {
+      this.renderCompactView(container, [article]);
     } else {
       this.renderCardView(container, [article]);
     }

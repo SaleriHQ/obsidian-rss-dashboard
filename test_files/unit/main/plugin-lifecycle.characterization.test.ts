@@ -125,6 +125,7 @@ const PALETTE_COMMAND_LOG = [
   "addCommand:dashboard-view-list",
   "addCommand:dashboard-view-card",
   "addCommand:dashboard-view-feed",
+  "addCommand:dashboard-view-compact",
   "addCommand:dashboard-collapse-all-folders",
   "addCommand:dashboard-expand-all-folders",
   "addCommand:dashboard-mark-all-read",

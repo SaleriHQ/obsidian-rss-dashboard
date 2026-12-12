@@ -1,4 +1,5 @@
 import { setIcon } from "obsidian";
+import type { DashboardViewStyle } from "../types/types";
 
 export type SelectOptionEntries = Array<[label: string, value: string]>;
 export type SelectOptions = Record<string, string> | SelectOptionEntries;
@@ -35,12 +36,14 @@ const VIEW_STYLE_ICONS: Record<string, string> = {
   feed: "newspaper",
   card: "layout-grid",
   list: "list",
+  compact: "list",
 };
 
 const VIEW_STYLE_OPTIONS: Record<string, string> = {
   "List view": "list",
   "Card view": "card",
   "Feed view": "feed",
+  "Compact view": "compact",
 };
 
 // A trigger lives in the hamburger menu, which re-renders with the dashboard,
@@ -136,7 +139,7 @@ export class ThemedSelectPopup {
   public createViewStyleSelector(
     parent: HTMLElement,
     getStyle: () => string,
-    onChange: (style: "list" | "card" | "feed") => void,
+    onChange: (style: DashboardViewStyle) => void,
   ): HTMLElement {
     const style = getStyle();
     const selector = parent.createDiv({
@@ -165,7 +168,7 @@ export class ThemedSelectPopup {
     this.bind(selector, {
       options: VIEW_STYLE_OPTIONS,
       getValue: getStyle,
-      onChange: (value) => onChange(value as "list" | "card" | "feed"),
+      onChange: (value) => onChange(value as DashboardViewStyle),
       icons: VIEW_STYLE_ICONS,
       triggerText: (value) => viewStyleText(value),
     });

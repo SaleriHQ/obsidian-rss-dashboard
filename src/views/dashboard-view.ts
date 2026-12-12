@@ -33,6 +33,7 @@ import {
   Tag,
   FeedEncoding,
   ArticleGroupByOption,
+  DashboardViewStyle,
   DEFAULT_SETTINGS,
 } from "../types/types";
 import type {
@@ -632,7 +633,7 @@ export class RssDashboardView extends ItemView {
     direction: "left" | "right" | "up" | "down",
   ): boolean {
     this.getSidebarKeyboardController()?.blurSidebarFocus();
-    const isCard = this.settings.viewStyle === "card";
+    const isCard = this.getEffectiveViewStyle() === "card";
     if (!isCard && (direction === "left" || direction === "right")) {
       return false;
     }
@@ -987,7 +988,7 @@ export class RssDashboardView extends ItemView {
    * Action: Change dashboard view style/layout.
    * @internal
    */
-  public actionSetViewStyle(style: "list" | "card" | "feed"): void {
+  public actionSetViewStyle(style: DashboardViewStyle): void {
     this.handleToggleViewStyle(style);
   }
 
@@ -1466,6 +1467,7 @@ export class RssDashboardView extends ItemView {
       this.currentFeed?.url,
       this.currentFeed === null,
       this.app,
+      this.getEffectiveViewStyle(),
     );
 
     const emptyStateContext = buildArticleEmptyStateContext({
@@ -3889,7 +3891,7 @@ export class RssDashboardView extends ItemView {
   private async openSelectedArticle(article: FeedItem): Promise<void> {
     const readerLocation = this.getReaderViewLocation();
     const shouldForceCardTopAnchor =
-      this.settings.viewStyle === "card" &&
+      this.getEffectiveViewStyle() === "card" &&
       (readerLocation === "left-sidebar" ||
         readerLocation === "right-sidebar" ||
         (readerLocation === "main" && !Platform.isMobile));
@@ -3993,9 +3995,17 @@ export class RssDashboardView extends ItemView {
       .slice(0, 5);
   }
 
-  private handleToggleViewStyle(style: "list" | "card" | "feed"): void {
+  private getEffectiveViewStyle(): DashboardViewStyle {
+    return this.currentFeed?.viewStyle ?? this.settings.viewStyle;
+  }
+
+  private handleToggleViewStyle(style: DashboardViewStyle): void {
     this.clearArticleSelection();
-    this.settings.viewStyle = style;
+    if (this.currentFeed) {
+      this.currentFeed.viewStyle = style;
+    } else {
+      this.settings.viewStyle = style;
+    }
     void this.plugin.saveSettings();
     void this.render();
   }

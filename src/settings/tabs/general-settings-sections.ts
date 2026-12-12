@@ -16,6 +16,7 @@ import {
   RetentionChangeConfirmModal,
 } from "../modals/settings-modals";
 import type { GeneralSettingsPlugin } from "./general-settings-plugin";
+import type { DashboardViewStyle } from "../../types/types";
 import { RSS_READER_VIEW_TYPE } from "../../views/reader-view";
 import { renderGeneralProxySection } from "./general-settings-proxy-section";
 
@@ -61,15 +62,16 @@ function renderViewSettings(
 
   new Setting(containerEl)
     .setName("View style")
-    .setDesc("Choose between list, card, and feed view for articles")
+    .setDesc("Choose between list, card, feed, and compact view for articles")
     .addDropdown((dropdown) =>
       dropdown
         .addOption("list", "List view")
         .addOption("card", "Card view")
         .addOption("feed", "Feed view")
+        .addOption("compact", "Compact view")
         .setValue(plugin.settings.viewStyle)
         .onChange(async (value: string) => {
-          plugin.settings.viewStyle = value as "list" | "card" | "feed";
+          plugin.settings.viewStyle = value as DashboardViewStyle;
           await plugin.saveSettings();
           const view = await plugin.getActiveDashboardView();
           if (view) {

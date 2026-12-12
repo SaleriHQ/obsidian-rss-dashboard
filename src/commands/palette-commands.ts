@@ -141,6 +141,9 @@ function registerDashboardCommands(plugin: PaletteCommandPlugin): void {
   add("dashboard-view-feed", "Switch to feed view", (v) =>
     v.actionSetViewStyle("feed"),
   );
+  add("dashboard-view-compact", "Switch to compact view", (v) =>
+    v.actionSetViewStyle("compact"),
+  );
   add("dashboard-collapse-all-folders", "Collapse all folders", (v) =>
     v.actionSetAllFoldersCollapsed(true),
   );

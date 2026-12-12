@@ -1,3 +1,10 @@
+## Unreleased
+
+### Features
+
+- Each feed can now use its own dashboard view style. **Feed options → View style** overrides the global **View style** setting for that feed (**Use global setting**, **List view**, **Card view**, **Feed view**, or **Compact view**). Switching views while a single feed is open — through the header menu, a hotkey, or the command — now changes that feed's view, while switching in the All articles view still changes the global setting.
+- The dashboard gains a **Compact view**: a dense, single-line list where each article is one row of source name, title, and relative date, with no thumbnails, dividers, or per-article controls. It joins **List view**, **Card view**, and **Feed view** in the view selector and the global **View style** setting, and each feed can use it through its own view style.
+
 ## 2.8.1 - December 4, 2026
 
 For a user-facing overview, see the [RSS Dashboard 2.8.1 release notes](docs/releases/2.8.1.md).

@@ -153,6 +153,9 @@ export interface FeedItem {
 
 export type FeedEncoding = "auto" | "windows-1251";
 
+/** Dashboard article-list layout: compact adds a dense single-line list. */
+export type DashboardViewStyle = "list" | "card" | "feed" | "compact";
+
 /** Which version of an article a feed's reader opens on (#1748). */
 export type ArticleContentFirst = "rss" | "fetched";
 
@@ -186,6 +189,11 @@ export interface Feed {
    * Show fetched content first setting (#1748).
    */
   articleContentFirst?: ArticleContentFirst;
+  /**
+   * Dashboard view style for this feed's articles. Absent follows the global
+   * View style setting.
+   */
+  viewStyle?: DashboardViewStyle;
 
   autoDeleteDuration?: number;
   maxItemsLimit?: number;
@@ -669,7 +677,7 @@ export interface RssDashboardSettings {
    * being deleted immediately once auto-delete is enabled. Off by default.
    */
   useFirstSeenDateFallback: boolean;
-  viewStyle: "list" | "card" | "feed";
+  viewStyle: DashboardViewStyle;
   showFeedArt: boolean;
   showThumbnails: boolean;
   sidebarCollapsed: boolean;

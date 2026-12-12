@@ -4,6 +4,7 @@ import type RssDashboardPlugin from "../../../main";
 import type {
   Feed,
   ArticleContentFirst,
+  DashboardViewStyle,
   FeedEncoding,
   FeedKeywordRulesSettings,
 } from "../../types/types";
@@ -55,6 +56,7 @@ export class EditFeedModal extends AccessibleModal {
   private customTags: string[];
   private feedEncoding: FeedEncoding;
   private articleContentFirst: ArticleContentFirst | undefined;
+  private viewStyle: DashboardViewStyle | undefined;
   private originalCustomTags: string[];
   private autoDeleteDuration: number;
   private maxItemsLimit: number;
@@ -95,6 +97,7 @@ export class EditFeedModal extends AccessibleModal {
     this.customTags = [...(this.feed.customTags ?? [])];
     this.feedEncoding = this.feed.feedEncoding ?? "auto";
     this.articleContentFirst = this.feed.articleContentFirst;
+    this.viewStyle = this.feed.viewStyle;
 
     this.autoDeleteDuration = this.feed.autoDeleteDuration || 0;
     this.maxItemsLimit =
@@ -445,6 +448,10 @@ export class EditFeedModal extends AccessibleModal {
       getArticleContentFirst: () => this.articleContentFirst,
       setArticleContentFirst: (value) => {
         this.articleContentFirst = value;
+      },
+      getViewStyle: () => this.viewStyle,
+      setViewStyle: (value) => {
+        this.viewStyle = value;
       },
       getAutoDeleteDuration: () => this.autoDeleteDuration,
       setAutoDeleteDuration: (value) => {

@@ -1,6 +1,11 @@
 import { Notice, Setting } from "obsidian";
 import type { App } from "obsidian";
-import type { Feed, SavedTemplate, Tag } from "../../types/types";
+import type {
+  DashboardViewStyle,
+  Feed,
+  SavedTemplate,
+  Tag,
+} from "../../types/types";
 import type { EditFeedPlugin } from "./edit-feed-plugin";
 import {
   renderAutoDeleteSetting,
@@ -31,6 +36,8 @@ export interface EditFeedOptionsHost extends AddFeedOptionsState {
   feed: Feed;
   getRefreshTimeoutSeconds(): number | undefined;
   setRefreshTimeoutSeconds(value: number | undefined): void;
+  getViewStyle(): DashboardViewStyle | undefined;
+  setViewStyle(value: DashboardViewStyle | undefined): void;
   readonly options?: {
     expandSection?: "per-feed" | "rules";
     highlightSection?: "per-feed" | "rules";
@@ -79,6 +86,7 @@ export function renderEditFeedOptionsSection(
   renderFeedRefreshTimeoutSetting(perFeedControlsBody, host);
   renderExcludeFromRefreshSetting(perFeedControlsBody, host);
   renderArticleContentFirstSetting(perFeedControlsBody, host);
+  renderFeedViewStyleSetting(perFeedControlsBody, host);
   renderEditArticleTemplateSetting(perFeedControlsBody, host);
   renderAutoTagsSetting(
     perFeedControlsBody,
@@ -86,6 +94,36 @@ export function renderEditFeedOptionsSection(
     availableTags,
     host.plugin?.settings,
   );
+}
+
+function renderFeedViewStyleSetting(
+  containerEl: HTMLElement,
+  host: EditFeedOptionsHost,
+): void {
+  new Setting(containerEl)
+    .setName("View style")
+    .setDesc(
+      "Choose the dashboard view this feed's articles use. Use global setting follows the view style option in general settings.",
+    )
+    .addDropdown((dropdown) => {
+      dropdown
+        .addOption("", "Use global setting")
+        .addOption("list", "List view")
+        .addOption("card", "Card view")
+        .addOption("feed", "Feed view")
+        .addOption("compact", "Compact view")
+        .setValue(host.getViewStyle() ?? "")
+        .onChange((value) => {
+          host.setViewStyle(
+            value === "list" ||
+              value === "card" ||
+              value === "feed" ||
+              value === "compact"
+              ? value
+              : undefined,
+          );
+        });
+    });
 }
 
 function renderFeedRefreshTimeoutSetting(
